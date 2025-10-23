@@ -7,6 +7,7 @@ import {
   User,
   Menu as MenuIcon,
   LogOut,
+  MapPin,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/contexts/CartContext';
@@ -25,6 +26,7 @@ import { handleLogout } from '@/app/actions';
 const navLinks = [
   { href: '/', label: 'Home' },
   { href: '/menu', label: 'Menu' },
+  { href: '/location', label: 'Location' },
   { href: '/contact', label: 'Contact' },
 ];
 
