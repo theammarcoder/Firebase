@@ -7,7 +7,6 @@ import {
   User,
   Menu as MenuIcon,
   LogOut,
-  MapPin,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/contexts/CartContext';
@@ -77,7 +76,10 @@ export function Header() {
               <SheetClose asChild key={link.href}>
                 <Link
                   href={link.href}
-                  className="text-lg font-medium transition-colors hover:text-primary"
+                  className={cn(
+                    'text-lg font-medium transition-colors hover:text-primary',
+                    pathname === link.href ? 'text-primary' : 'text-foreground'
+                  )}
                 >
                   {link.label}
                 </Link>
@@ -93,13 +95,14 @@ export function Header() {
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
         <div className="flex items-center gap-6">
+          {isMobile && mobileNav}
           <Link href="/" className="flex items-center gap-2">
             <UtensilsCrossed className="h-6 w-6 text-primary" />
             <span className="hidden font-headline text-xl font-bold sm:inline-block">
               FoodHub
             </span>
           </Link>
-          {desktopNav}
+          {!isMobile && desktopNav}
         </div>
         <div className="flex items-center gap-4">
           <Button variant="ghost" size="icon" asChild>
@@ -135,8 +138,6 @@ export function Header() {
               <Link href="/login">Login</Link>
             </Button>
           )}
-
-          {isMobile && mobileNav}
         </div>
       </div>
     </header>
