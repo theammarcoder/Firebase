@@ -16,6 +16,7 @@ import {
   SheetContent,
   SheetTrigger,
   SheetClose,
+  SheetTitle,
 } from '@/components/ui/sheet';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
@@ -58,8 +59,8 @@ export function Header() {
           href={link.href}
           className={cn(
             'rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground',
-            pathname === link.href
-              ? 'bg-accent text-accent-foreground'
+             pathname === link.href
+              ? 'bg-primary/10 text-primary'
               : 'text-muted-foreground'
           )}
         >
@@ -78,6 +79,7 @@ export function Header() {
         </Button>
       </SheetTrigger>
       <SheetContent side="left">
+        <SheetTitle className="sr-only">Menu</SheetTitle>
         <div className="flex flex-col gap-6 p-6">
           <Link href="/" className="flex items-center gap-2">
             <UtensilsCrossed className="h-6 w-6 text-primary" />
@@ -91,7 +93,7 @@ export function Header() {
                   className={cn(
                     'rounded-md px-3 py-2 text-lg font-medium transition-colors hover:bg-accent hover:text-accent-foreground',
                     pathname === link.href
-                      ? 'bg-accent text-accent-foreground'
+                      ? 'bg-primary/10 text-primary'
                       : 'text-foreground'
                   )}
                 >
