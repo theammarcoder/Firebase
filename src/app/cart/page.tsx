@@ -9,10 +9,14 @@ import { Separator } from '@/components/ui/separator';
 import { Minus, Plus, ShoppingCart, Trash2 } from 'lucide-react';
 import { placeOrder } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
+import { useRouter } from 'next/navigation';
 
 export default function CartPage() {
   const { cartItems, removeFromCart, updateQuantity, clearCart } = useCart();
   const { toast } = useToast();
+  const { isAuthenticated } = useAuth();
+  const router = useRouter();
 
   const subtotal = cartItems.reduce(
     (acc, item) => acc + item.price * item.quantity,
@@ -22,14 +26,18 @@ export default function CartPage() {
   const total = subtotal + deliveryFee;
 
   const handlePlaceOrder = async () => {
+    if (!isAuthenticated) {
+      router.push('/login');
+      return;
+    }
     const result = await placeOrder(cartItems);
-    if (result.success) {
+    if (result?.success) {
       toast({
         title: "Order Placed!",
         description: "Your order has been successfully placed. Check your email for confirmation.",
       });
       clearCart();
-    } else {
+    } else if (result?.message) {
       toast({
         title: "Order Failed",
         description: result.message,
@@ -135,9 +143,7 @@ export default function CartPage() {
               </div>
             </CardContent>
             <CardFooter>
-              <form action={handlePlaceOrder} className="w-full">
-                <Button className="w-full" size="lg">Place Order</Button>
-              </form>
+              <Button className="w-full" size="lg" onClick={handlePlaceOrder}>Place Order</Button>
             </CardFooter>
           </Card>
         </div>

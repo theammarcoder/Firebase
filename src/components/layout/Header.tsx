@@ -6,6 +6,7 @@ import {
   ShoppingCart,
   User,
   Menu as MenuIcon,
+  LogOut,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/contexts/CartContext';
@@ -18,6 +19,8 @@ import {
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import { usePathname } from 'next/navigation';
+import { useAuth } from '@/contexts/AuthContext';
+import { handleLogout } from '@/app/actions';
 
 const navLinks = [
   { href: '/', label: 'Home' },
@@ -29,6 +32,8 @@ export function Header() {
   const { cartItems } = useCart();
   const isMobile = useIsMobile();
   const pathname = usePathname();
+  const { isAuthenticated } = useAuth();
+
   const cartItemCount = cartItems.reduce(
     (count, item) => count + item.quantity,
     0
@@ -108,15 +113,27 @@ export function Header() {
               <span className="sr-only">Cart</span>
             </Link>
           </Button>
-          <Button variant="ghost" size="icon" asChild>
-            <Link href="/profile">
-              <User className="h-5 w-5" />
-              <span className="sr-only">Profile</span>
-            </Link>
-          </Button>
-          <Button asChild className="hidden sm:inline-flex">
-            <Link href="/login">Login</Link>
-          </Button>
+          {isAuthenticated ? (
+            <>
+              <Button variant="ghost" size="icon" asChild>
+                <Link href="/profile">
+                  <User className="h-5 w-5" />
+                  <span className="sr-only">Profile</span>
+                </Link>
+              </Button>
+              <form action={handleLogout}>
+                <Button variant="ghost" size="icon" type="submit">
+                  <LogOut className="h-5 w-5" />
+                  <span className="sr-only">Logout</span>
+                </Button>
+              </form>
+            </>
+          ) : (
+            <Button asChild className="hidden sm:inline-flex">
+              <Link href="/login">Login</Link>
+            </Button>
+          )}
+
           {isMobile && mobileNav}
         </div>
       </div>
