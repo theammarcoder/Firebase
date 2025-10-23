@@ -26,7 +26,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(initialError);
   const [isLoading, setIsLoading] = useState(false);
-  const auth = useAuth();
+  const { auth } = useAuth();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
