@@ -13,7 +13,7 @@ export default function LocationPage() {
       </p>
       <div className="mt-8 w-full max-w-4xl overflow-hidden rounded-lg border shadow-lg">
         <iframe
-          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d435519.2274167598!2d74.00472289272936!3d31.483103659918054!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39190483e58107d9%3A0xc23abe6ccc7e2462!2sLahore%2C%20Pakistan!5e0!3m2!1sen!2s!4v1761206635039!5m2!1sen!2s"
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3403.0660297535433!2d74.30540157469409!3d31.46736974976033!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3919010029ce9ff7%3A0xc74d34434703816!2sCheezious%20-%20Akbar%20Chowk!5e0!3m2!1sen!2s!4v1761206734517!5m2!1sen!2s"
           width="100%"
           height="450"
           style={{ border: 0 }}
