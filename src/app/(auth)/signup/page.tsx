@@ -47,7 +47,7 @@ export default function SignupPage() {
         email: email,
       }, { merge: true });
 
-      router.push('/login');
+      router.push('/profile');
     } catch (e: any) {
       setError(e.message);
       setIsLoading(false);
