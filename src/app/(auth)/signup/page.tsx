@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import {
   Card,
@@ -11,8 +13,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { handleSignup } from '@/app/actions';
 import { X } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 export default function SignupPage() {
+  const searchParams = useSearchParams();
+  const error = searchParams.get('error');
+
   return (
     <Card className="mx-auto max-w-sm relative">
        <Link href="/" className="absolute top-4 right-4 text-muted-foreground hover:text-foreground">
@@ -26,6 +33,12 @@ export default function SignupPage() {
         </CardDescription>
       </CardHeader>
       <CardContent>
+        {error && (
+            <Alert variant="destructive" className="mb-4">
+                <AlertTitle>Signup Failed</AlertTitle>
+                <AlertDescription>{error}</AlertDescription>
+            </Alert>
+        )}
         <form action={handleSignup} className="grid gap-4">
           <div className="grid gap-2">
             <Label htmlFor="name">Name</Label>

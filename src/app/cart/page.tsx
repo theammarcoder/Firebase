@@ -9,13 +9,13 @@ import { Separator } from '@/components/ui/separator';
 import { Minus, Plus, ShoppingCart, Trash2 } from 'lucide-react';
 import { placeOrder } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/firebase';
 import { useRouter } from 'next/navigation';
 
 export default function CartPage() {
   const { cartItems, removeFromCart, updateQuantity, clearCart } = useCart();
   const { toast } = useToast();
-  const { isAuthenticated } = useAuth();
+  const { user, isUserLoading } = useAuth();
   const router = useRouter();
 
   const subtotal = cartItems.reduce(
@@ -26,15 +26,16 @@ export default function CartPage() {
   const total = subtotal + deliveryFee;
 
   const handlePlaceOrder = async () => {
-    if (!isAuthenticated) {
+    if (isUserLoading) return; // Don't do anything while auth state is loading
+    if (!user) {
       router.push('/login');
       return;
     }
-    const result = await placeOrder(cartItems);
+    const result = await placeOrder(cartItems, user.uid);
     if (result?.success) {
       toast({
         title: "Order Placed!",
-        description: "Your order has been successfully placed. Check your email for confirmation.",
+        description: "Your order has been successfully placed.",
       });
       clearCart();
     } else if (result?.message) {
@@ -143,7 +144,9 @@ export default function CartPage() {
               </div>
             </CardContent>
             <CardFooter>
-              <Button className="w-full" size="lg" onClick={handlePlaceOrder}>Place Order</Button>
+              <Button className="w-full" size="lg" onClick={handlePlaceOrder} disabled={isUserLoading}>
+                {isUserLoading ? 'Loading...' : 'Place Order'}
+              </Button>
             </CardFooter>
           </Card>
         </div>

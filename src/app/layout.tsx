@@ -4,8 +4,7 @@ import "./globals.css";
 import { CartProvider } from "@/contexts/CartContext";
 import { Toaster } from "@/components/ui/toaster";
 import { MainLayout } from "@/components/layout/MainLayout";
-import { AuthProvider } from "@/contexts/AuthContext";
-import { cookies } from "next/headers";
+import { FirebaseClientProvider } from "@/firebase";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -32,8 +31,6 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const userCookie = cookies().get('user');
-  const user = userCookie ? JSON.parse(userCookie.value) : null;
 
   return (
     <html lang="en" className={`${poppins.variable} ${ptSans.variable}`}>
@@ -43,14 +40,14 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
-        <AuthProvider initialUser={user}>
+        <FirebaseClientProvider>
           <CartProvider>
             <MainLayout>
               {children}
             </MainLayout>
             <Toaster />
           </CartProvider>
-        </AuthProvider>
+        </FirebaseClientProvider>
       </body>
     </html>
   );

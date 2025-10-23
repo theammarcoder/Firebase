@@ -7,6 +7,7 @@ import {
   User,
   Menu as MenuIcon,
   LogOut,
+  Loader,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/contexts/CartContext';
@@ -18,9 +19,9 @@ import {
 } from '@/components/ui/sheet';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
-import { usePathname } from 'next/navigation';
-import { useAuth } from '@/contexts/AuthContext';
-import { handleLogout } from '@/app/actions';
+import { usePathname, useRouter } from 'next/navigation';
+import { useAuth as useFirebaseAuth } from '@/firebase';
+import { signOut } from 'firebase/auth';
 
 const navLinks = [
   { href: '/', label: 'Home' },
@@ -33,7 +34,16 @@ export function Header() {
   const { cartItems } = useCart();
   const isMobile = useIsMobile();
   const pathname = usePathname();
-  const { isAuthenticated } = useAuth();
+  const { user, isUserLoading, auth } = useFirebaseAuth();
+  const router = useRouter();
+
+
+  const handleLogout = async () => {
+    if(auth) {
+      await signOut(auth);
+      router.push('/');
+    }
+  };
 
   const cartItemCount = cartItems.reduce(
     (count, item) => count + item.quantity,
@@ -95,6 +105,33 @@ export function Header() {
     </Sheet>
   );
 
+  const authSection = () => {
+    if (isUserLoading) {
+      return <Loader className="h-5 w-5 animate-spin" />;
+    }
+    if (user) {
+      return (
+        <>
+          <Button variant="ghost" size="icon" asChild>
+            <Link href="/profile">
+              <User className="h-5 w-5" />
+              <span className="sr-only">Profile</span>
+            </Link>
+          </Button>
+          <Button variant="ghost" size="icon" onClick={handleLogout}>
+              <LogOut className="h-5 w-5" />
+              <span className="sr-only">Logout</span>
+          </Button>
+        </>
+      );
+    }
+    return (
+      <Button asChild className="hidden sm:inline-flex">
+        <Link href="/login">Login</Link>
+      </Button>
+    );
+  };
+
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
@@ -122,26 +159,7 @@ export function Header() {
               <span className="sr-only">Cart</span>
             </Link>
           </Button>
-          {isAuthenticated ? (
-            <>
-              <Button variant="ghost" size="icon" asChild>
-                <Link href="/profile">
-                  <User className="h-5 w-5" />
-                  <span className="sr-only">Profile</span>
-                </Link>
-              </Button>
-              <form action={handleLogout}>
-                <Button variant="ghost" size="icon" type="submit">
-                  <LogOut className="h-5 w-5" />
-                  <span className="sr-only">Logout</span>
-                </Button>
-              </form>
-            </>
-          ) : (
-            <Button asChild className="hidden sm:inline-flex">
-              <Link href="/login">Login</Link>
-            </Button>
-          )}
+          {authSection()}
         </div>
       </div>
     </header>
