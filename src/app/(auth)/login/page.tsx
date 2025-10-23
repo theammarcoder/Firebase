@@ -10,10 +10,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { handleLogin } from '@/app/actions';
+import { X } from 'lucide-react';
 
 export default function LoginPage() {
   return (
-    <Card className="mx-auto max-w-sm">
+    <Card className="mx-auto max-w-sm relative">
+       <Link href="/" className="absolute top-4 right-4 text-muted-foreground hover:text-foreground">
+        <X className="h-6 w-6" />
+        <span className="sr-only">Close</span>
+      </Link>
       <CardHeader>
         <CardTitle className="font-headline text-2xl">Login</CardTitle>
         <CardDescription>

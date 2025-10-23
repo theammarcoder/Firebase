@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { Poppins, PT_Sans } from "next/font/google";
 import "./globals.css";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
 import { CartProvider } from "@/contexts/CartContext";
 import { Toaster } from "@/components/ui/toaster";
+import { MainLayout } from "@/components/layout/MainLayout";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -40,11 +39,9 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <CartProvider>
-          <div className="flex min-h-screen flex-col">
-            <Header />
-            <main className="flex-grow">{children}</main>
-            <Footer />
-          </div>
+          <MainLayout>
+            {children}
+          </MainLayout>
           <Toaster />
         </CartProvider>
       </body>
