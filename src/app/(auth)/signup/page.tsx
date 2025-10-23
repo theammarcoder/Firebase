@@ -14,12 +14,12 @@ import { Label } from '@/components/ui/label';
 import { X } from 'lucide-react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import { useAuth, useFirestore, setDocumentNonBlocking } from '@/firebase';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { doc } from 'firebase/firestore';
 
-export default function SignupPage() {
+function SignupContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialError = searchParams.get('error');
@@ -37,22 +37,26 @@ export default function SignupPage() {
     setError(null);
 
     if (!auth || !firestore) {
-        setError("Firebase services not available");
-        setIsLoading(false);
-        return;
+      setError('Firebase services not available');
+      setIsLoading(false);
+      return;
     }
 
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
-      
+
       // Also create a user profile document in Firestore
       const userDocRef = doc(firestore, 'users', user.uid);
-      setDocumentNonBlocking(userDocRef, {
-        uid: user.uid,
-        name: name,
-        email: email,
-      }, { merge: true });
+      setDocumentNonBlocking(
+        userDocRef,
+        {
+          uid: user.uid,
+          name: name,
+          email: email,
+        },
+        { merge: true }
+      );
 
       router.push('/profile');
     } catch (e: any) {
@@ -63,7 +67,7 @@ export default function SignupPage() {
 
   return (
     <Card className="mx-auto max-w-sm relative">
-       <Link href="/" className="absolute top-4 right-4 text-muted-foreground hover:text-foreground">
+      <Link href="/" className="absolute top-4 right-4 text-muted-foreground hover:text-foreground">
         <X className="h-6 w-6" />
         <span className="sr-only">Close</span>
       </Link>
@@ -75,21 +79,21 @@ export default function SignupPage() {
       </CardHeader>
       <CardContent>
         {error && (
-            <Alert variant="destructive" className="mb-4">
-                <AlertTitle>Signup Failed</AlertTitle>
-                <AlertDescription>{error}</AlertDescription>
-            </Alert>
+          <Alert variant="destructive" className="mb-4">
+            <AlertTitle>Signup Failed</AlertTitle>
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         )}
         <form onSubmit={handleSignup} className="grid gap-4">
           <div className="grid gap-2">
             <Label htmlFor="name">Name</Label>
-            <Input 
-              id="name" 
-              name="name" 
-              placeholder="Max Robinson" 
+            <Input
+              id="name"
+              name="name"
+              placeholder="Max Robinson"
               required
               value={name}
-              onChange={(e) => setName(e.target.value)} 
+              onChange={(e) => setName(e.target.value)}
             />
           </div>
           <div className="grid gap-2">
@@ -106,10 +110,10 @@ export default function SignupPage() {
           </div>
           <div className="grid gap-2">
             <Label htmlFor="password">Password</Label>
-            <Input 
-              id="password" 
-              name="password" 
-              type="password" 
+            <Input
+              id="password"
+              name="password"
+              type="password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -127,5 +131,13 @@ export default function SignupPage() {
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+export default function SignupPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <SignupContent />
+    </Suspense>
   );
 }

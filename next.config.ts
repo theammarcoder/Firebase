@@ -1,7 +1,10 @@
-import type {NextConfig} from 'next';
+import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Enable static HTML export
+  output: 'export',
+  // Produce folder-based routes for broad static host compatibility
+  trailingSlash: true,
   typescript: {
     ignoreBuildErrors: true,
   },
@@ -9,6 +12,8 @@ const nextConfig: NextConfig = {
     ignoreDuringBuilds: true,
   },
   images: {
+    // Ensure next/image works without an Image Optimization server
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: 'https',
