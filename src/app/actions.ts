@@ -47,16 +47,17 @@ export async function handleSignup(formData: FormData) {
 export async function handleContactForm(prevState: any, formData: FormData) {
   const name = formData.get('name') as string;
   const email = formData.get('email') as string;
+  const subject = formData.get('subject') as string;
   const message = formData.get('message') as string;
 
-  if (!name || !email || !message) {
+  if (!name || !email || !subject || !message) {
     return { message: 'All fields are required.', success: false };
   }
 
   // Simulate sending email to admin
   sendEmail(
     'hafiazamaarmazhar75-7@gmail.com',
-    `New Contact Message from ${name}`,
+    `New Contact Message: ${subject}`,
     `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`
   );
   

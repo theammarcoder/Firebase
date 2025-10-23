@@ -78,6 +78,10 @@ export default function ContactPage() {
               </div>
             </div>
             <div className="space-y-2">
+              <Label htmlFor="subject">Subject</Label>
+              <Input id="subject" name="subject" placeholder="Regarding your order..." required />
+            </div>
+            <div className="space-y-2">
               <Label htmlFor="message">Message</Label>
               <Textarea
                 id="message"
