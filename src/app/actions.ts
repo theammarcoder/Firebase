@@ -2,56 +2,12 @@
 
 import { redirect } from 'next/navigation';
 import type { CartItem } from './lib/types';
-import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
-import { addDoc, collection, getFirestore, setDoc, doc } from 'firebase/firestore';
+import { addDoc, collection, doc } from 'firebase/firestore';
 import { initializeFirebaseServer } from '@/firebase/server';
 import { revalidatePath } from 'next/cache';
 
 // This is a server-side only file.
-const { firestore, auth } = initializeFirebaseServer();
-
-export async function handleLogin(formData: FormData) {
-  const email = formData.get('email') as string;
-  const password = formData.get('password') as string;
-
-  try {
-    // Note: This signs the user in on the server, but the client needs to know.
-    // The client-side onAuthStateChanged observer will handle the redirect/UI update.
-    await signInWithEmailAndPassword(auth, email, password);
-  } catch (e: any) {
-    console.error('Login failed:', e.message);
-    // In a real app, you might redirect back with an error query param.
-    // For now, we redirect to login to allow the client to show an error.
-    return redirect(`/login?error=${encodeURIComponent(e.message)}`);
-  }
-  
-  redirect('/profile');
-}
-
-export async function handleSignup(formData: FormData) {
-  const name = formData.get('name') as string;
-  const email = formData.get('email') as string;
-  const password = formData.get('password') as string;
-
-  try {
-    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-    const user = userCredential.user;
-    
-    // Also create a user profile document in Firestore
-    await setDoc(doc(firestore, 'users', user.uid), {
-      uid: user.uid,
-      name: name,
-      email: email,
-      // Add other fields as needed
-    });
-
-  } catch (e: any) {
-    console.error('Signup failed:', e.message);
-    return redirect(`/signup?error=${encodeURIComponent(e.message)}`);
-  }
-  
-  redirect('/login');
-}
+const { firestore } = initializeFirebaseServer();
 
 export async function handleContactForm(prevState: any, formData: FormData) {
   const name = formData.get('name') as string;
@@ -108,9 +64,4 @@ export async function placeOrder(cartItems: CartItem[], userId: string) {
   
   revalidatePath('/profile');
   return { success: true, message: 'Order placed successfully!' };
-}
-
-export async function handleLogout() {
-  // Client-side will handle actual sign out. This action triggers a redirect.
-  redirect('/');
 }
