@@ -41,14 +41,16 @@ export function Header() {
   );
 
   const desktopNav = (
-    <nav className="hidden items-center gap-6 md:flex">
+    <nav className="hidden items-center gap-2 md:flex">
       {navLinks.map((link) => (
         <Link
           key={link.href}
           href={link.href}
           className={cn(
-            'text-sm font-medium transition-colors hover:text-primary',
-            pathname === link.href ? 'text-primary' : 'text-muted-foreground'
+            'rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground',
+            pathname === link.href
+              ? 'bg-accent text-accent-foreground'
+              : 'text-muted-foreground'
           )}
         >
           {link.label}
@@ -77,8 +79,10 @@ export function Header() {
                 <Link
                   href={link.href}
                   className={cn(
-                    'text-lg font-medium transition-colors hover:text-primary',
-                    pathname === link.href ? 'text-primary' : 'text-foreground'
+                    'rounded-md px-3 py-2 text-lg font-medium transition-colors hover:bg-accent hover:text-accent-foreground',
+                    pathname === link.href
+                      ? 'bg-accent text-accent-foreground'
+                      : 'text-foreground'
                   )}
                 >
                   {link.label}
