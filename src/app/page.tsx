@@ -72,6 +72,11 @@ export default function Home() {
               <FoodCard key={item.id} item={item} />
             ))}
           </div>
+          <div className="mt-12 text-center">
+            <Button asChild size="lg" variant="outline">
+              <Link href="/menu">View Full Menu</Link>
+            </Button>
+          </div>
         </div>
       </section>
     </div>
