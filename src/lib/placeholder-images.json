@@ -1,3 +1,82 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-banner",
+      "description": "Delicious food on a table",
+      "imageUrl": "https://images.unsplash.com/photo-1673006768363-e09be1444330?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxmb29kJTIwYmFubmVyfGVufDB8fHx8MTc2MTIwNjE1N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "food banner"
+    },
+    {
+      "id": "pizza-1",
+      "description": "A classic pepperoni pizza",
+      "imageUrl": "https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxwZXBwZXJvbmklMjBwaXp6YXxlbnwwfHx8fDE3NjExMjUyNjh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "pepperoni pizza"
+    },
+    {
+      "id": "pizza-2",
+      "description": "Margherita pizza",
+      "imageUrl": "https://images.unsplash.com/photo-1573821663912-6df460f9c684?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxtYXJnaGVyaXRhJTIwcGl6emF8ZW58MHx8fHwxNzYxMTc0NDA2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "margherita pizza"
+    },
+    {
+      "id": "pizza-3",
+      "description": "Veggie pizza",
+      "imageUrl": "https://images.unsplash.com/photo-1617470703245-ed7bc56788e9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHx2ZWdnaWUlMjBwaXp6YXxlbnwwfHx8fDE3NjEyMDU2MDV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "veggie pizza"
+    },
+    {
+      "id": "burger-1",
+      "description": "A classic cheeseburger",
+      "imageUrl": "https://images.unsplash.com/photo-1572802419224-296b0aeee0d9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjaGVlc2VidXJnZXJ8ZW58MHx8fHwxNzYxMTA3NzY3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cheeseburger"
+    },
+    {
+      "id": "burger-2",
+      "description": "A bacon burger",
+      "imageUrl": "https://images.unsplash.com/photo-1619290463528-d9b976320d87?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8YmFjb24lMjBidXJnZXJ8ZW58MHx8fHwxNzYxMTIyNzQyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "bacon burger"
+    },
+    {
+      "id": "burger-3",
+      "description": "A mushroom swiss burger",
+      "imageUrl": "https://images.unsplash.com/photo-1547129691-e50363083b1a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxtdXNocm9vbSUyMGJ1cmdlcnxlbnwwfHx8fDE3NjEyMDYxNTd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "mushroom burger"
+    },
+    {
+      "id": "drink-1",
+      "description": "Iced coffee",
+      "imageUrl": "https://images.unsplash.com/photo-1578314675249-a6910f80cc4e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxpY2VkJTIwY29mZmVlfGVufDB8fHx8MTc2MTE3MTM2Nnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "iced coffee"
+    },
+    {
+      "id": "drink-2",
+      "description": "Lemonade",
+      "imageUrl": "https://images.unsplash.com/photo-1523677011781-c91d1bbe2f9e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxsZW1vbmFkZXxlbnwwfHx8fDE3NjEyMDYxNTd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "lemonade"
+    },
+    {
+      "id": "dessert-1",
+      "description": "Chocolate cake",
+      "imageUrl": "https://images.unsplash.com/photo-1576618148423-df549bcb6972?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxjaG9jb2xhdGUlMjBjYWtlfGVufDB8fHx8MTc2MTExOTA2M3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "chocolate cake"
+    },
+    {
+      "id": "dessert-2",
+      "description": "Cheesecake",
+      "imageUrl": "https://images.unsplash.com/photo-1702920375096-5ae53044d11c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxjaGVlc2VjYWtlfGVufDB8fHx8MTc2MTExOTkwNnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cheesecake"
+    },
+    {
+      "id": "salad-1",
+      "description": "Caesar salad",
+      "imageUrl": "https://images.unsplash.com/photo-1605291535065-e1d52d2b264a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxjYWVzYXIlMjBzYWxhZHxlbnwwfHx8fDE3NjExMDgyNDB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "caesar salad"
+    },
+    {
+      "id": "sandwich-1",
+      "description": "Club sandwich",
+      "imageUrl": "https://images.unsplash.com/photo-1709689156424-16fe0e05b47b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxjbHViJTIwc2FuZHdpY2h8ZW58MHx8fHwxNzYxMTA1NjA2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "club sandwich"
+    }
+  ]
 }
