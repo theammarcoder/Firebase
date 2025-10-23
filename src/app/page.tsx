@@ -47,7 +47,7 @@ export default function Home() {
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
             {categories.map((category) => (
               <Link
-                href="/menu"
+                href={`/menu?category=${category.id}`}
                 key={category.id}
                 className="group flex flex-col items-center gap-3 rounded-lg border bg-card p-4 text-card-foreground shadow-sm transition-all hover:bg-primary hover:text-primary-foreground"
               >
