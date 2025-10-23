@@ -1,0 +1,313 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the FoodHub application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "User's full name."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "address": {
+          "type": "string",
+          "description": "User's delivery address."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "User's phone number."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "email"
+      ]
+    },
+    "FoodItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "FoodItem",
+      "type": "object",
+      "description": "Represents a food item available on the menu.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the food item."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the food item."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the food item."
+        },
+        "price": {
+          "type": "number",
+          "description": "Price of the food item."
+        },
+        "category": {
+          "type": "string",
+          "description": "Category of the food item (e.g., Pizza, Burger, Drinks)."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the food item's image."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "price",
+        "category",
+        "imageUrl"
+      ]
+    },
+    "Order": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Order",
+      "type": "object",
+      "description": "Represents a customer order.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the order."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Order)"
+        },
+        "orderDate": {
+          "type": "string",
+          "description": "Date and time when the order was placed.",
+          "format": "date-time"
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "Total amount of the order."
+        },
+        "deliveryAddress": {
+          "type": "string",
+          "description": "Delivery address for the order."
+        },
+        "orderItems": {
+          "type": "array",
+          "description": "Array of order item objects",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "orderDate",
+        "totalAmount",
+        "deliveryAddress",
+        "orderItems"
+      ]
+    },
+    "OrderItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "OrderItem",
+      "type": "object",
+      "description": "Represents a specific food item within an order.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the order item."
+        },
+        "orderId": {
+          "type": "string",
+          "description": "Reference to Order. (Relationship: Order 1:N OrderItem)"
+        },
+        "foodItemId": {
+          "type": "string",
+          "description": "Reference to FoodItem. (Relationship: FoodItem 1:N OrderItem)"
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Quantity of the food item in the order."
+        },
+        "price": {
+          "type": "number",
+          "description": "Price of the food item at the time of the order."
+        }
+      },
+      "required": [
+        "id",
+        "orderId",
+        "foodItemId",
+        "quantity",
+        "price"
+      ]
+    },
+    "ContactMessage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ContactMessage",
+      "type": "object",
+      "description": "Represents a message sent through the contact form.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the contact message."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the person sending the message."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the person sending the message.",
+          "format": "email"
+        },
+        "message": {
+          "type": "string",
+          "description": "The message content."
+        },
+        "sentDate": {
+          "type": "string",
+          "description": "Date and time when the message was sent.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "email",
+        "message",
+        "sentDate"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. Accessible only by the user themselves.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/orders/{orderId}",
+        "definition": {
+          "entityName": "Order",
+          "schema": {
+            "$ref": "#/backend/entities/Order"
+          },
+          "description": "Stores orders placed by a specific user. Accessible only by the user themselves.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who placed the order."
+            },
+            {
+              "name": "orderId",
+              "description": "The unique identifier of the order."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/orders/{orderId}/order_items/{orderItemId}",
+        "definition": {
+          "entityName": "OrderItem",
+          "schema": {
+            "$ref": "#/backend/entities/OrderItem"
+          },
+          "description": "Stores order items associated with a specific order. Accessible only by the user who placed the order.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who placed the order."
+            },
+            {
+              "name": "orderId",
+              "description": "The unique identifier of the order."
+            },
+            {
+              "name": "orderItemId",
+              "description": "The unique identifier of the order item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/food_items/{foodItemId}",
+        "definition": {
+          "entityName": "FoodItem",
+          "schema": {
+            "$ref": "#/backend/entities/FoodItem"
+          },
+          "description": "Stores the available food items. Publicly readable, but create/update/delete restricted to admins.",
+          "params": [
+            {
+              "name": "foodItemId",
+              "description": "The unique identifier of the food item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/contact_messages/{contactMessageId}",
+        "definition": {
+          "entityName": "ContactMessage",
+          "schema": {
+            "$ref": "#/backend/entities/ContactMessage"
+          },
+          "description": "Stores contact messages sent by users.",
+          "params": [
+            {
+              "name": "contactMessageId",
+              "description": "The unique identifier of the contact message."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "user",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Used for DBAC. If a document exists at this path, the user is an admin.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to follow best practices for security, scalability, and debuggability, prioritizing Authorization Independence and Structural Segregation.\n\n1.  **Authorization Independence:**\n    *   User data is stored under `/users/{userId}`, making it easy to secure user-specific information.\n    *   Orders are stored as subcollections under `/users/{userId}/orders/{orderId}` to associate orders with users directly. No `get()` calls are required to determine ownership.\n    *   Contact messages are stored in a separate collection `/contact_messages`. These messages are considered public (any user can create them). Access control might be needed to prevent abuse (rate limiting).\n    *   Food items are stored in `/food_items`. Since they are likely managed by admins, a separate `/roles_admin/{uid}` collection will be used to manage admin privileges. Food items do not contain authorization related data (no `ownerId` or `members` map).\n\n2.  **Structural Segregation:**\n    *   User-specific data (profile, orders) is segregated under `/users/{userId}`.\n    *   Public food items are stored in a separate `/food_items` collection.\n    *   Contact messages are stored separately in `/contact_messages`.\n    *   Administrative roles are stored in `/roles_admin/{uid}` to avoid mixing role data with user data.\n\n3.  **QAPs (Rules are not Filters):**\n    *   The structure facilitates secure `list` operations. Listing orders is scoped to the user via `/users/{userId}/orders`. Listing food items is always public, but could be restricted to admins based on `/roles_admin/{uid}`.\n\n4.  **DBAC (No Custom Claims):**\n    *   Admin privileges are managed using the `/roles_admin/{uid}` collection, which allows easy granting and revocation of admin access without relying on custom claims.\n\n5. **Invariants**: Ownership and timestamps are managed through the described hierarchical structure and the explicit timestamps fields"
+  }
+}
