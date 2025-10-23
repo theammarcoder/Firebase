@@ -2,70 +2,69 @@
  * @fileoverview Firestore Security Rules for FoodHub application.
  *
  * Core Philosophy:
- * This ruleset enforces a strict user-ownership model for user profiles and orders,
- * with public read access for food items and open access for contact messages.
- * Administrative privileges are managed through a dedicated collection.
+ * This ruleset enforces a strict user-ownership model for user-specific data (profiles, orders, order items).
+ * Food items are publicly readable, but their creation, modification, and deletion are restricted to administrators.
+ * Contact messages can be created by anyone. Administrative privileges are granted based on the existence of a document in the `/roles_admin/{userId}` collection.
  *
  * Data Structure:
- * - /users/{userId}: User profiles, accessible only by the user themselves.
- * - /users/{userId}/orders/{orderId}: Orders placed by a user, accessible only by the user.
- * - /users/{userId}/orders/{orderId}/order_items/{orderItemId}: Order items, accessible only by the user.
- * - /food_items/{foodItemId}: Food items, publicly readable, write-protected for non-admins.
- * - /contact_messages/{contactMessageId}: Contact messages, openly creatable by anyone.
- * - /roles_admin/{userId}: Document exists == user is an admin.
+ * - /users/{userId}: Stores user profiles. Accessible only by the user themselves.
+ * - /users/{userId}/orders/{orderId}: Stores orders placed by a specific user.
+ * - /users/{userId}/orders/{orderId}/order_items/{orderItemId}: Stores order items associated with a specific order.
+ * - /food_items/{foodItemId}: Stores the available food items. Publicly readable, but create/update/delete restricted to admins.
+ * - /contact_messages/{contactMessageId}: Stores contact messages sent by users. Accessible to all users for creation.
+ * - /roles_admin/{userId}: If a document exists at this path, the user is an admin.
  *
  * Key Security Decisions:
- * - User data and orders are strictly owned by the user.
- * - Food items are publicly readable but only modifiable by admins.
- * - Contact messages can be created by anyone, but access control may be needed to prevent abuse (rate limiting).
- * - Admin privileges are managed via the existence of documents in the `/roles_admin/{userId}` collection.
- * - Listing all users is disallowed.
+ * - User listing is disallowed.
+ * - Read access to food items is public.
+ * - Only the owner (identified by userId) can read or write their own user data, orders, and order items.
+ * - Any signed-in user can create contact messages.
+ * - Only admins (defined by presence in `/roles_admin/{userId}`) can create, update, or delete food items.
  *
  * Denormalization for Authorization:
- *  - Ownership of orders is enforced by nesting them under the `/users/{userId}` collection. This avoids the need for `get()` calls to verify ownership.
+ * - The data structure ensures that user IDs are available within the paths for user-owned data, avoiding the need for `get()` calls to check ownership.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Checks if the request is authenticated.
+     * @description Defines whether the user is signed in.
      */
     function isSignedIn() {
       return request.auth != null;
     }
 
     /**
-     * @description Checks if the authenticated user ID matches the provided user ID.
+     * @description Defines whether the user ID matches the authenticated user's ID.
      */
     function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
+      return request.auth.uid == userId;
     }
 
     /**
-     * @description Checks if the authenticated user is an admin by verifying the existence of a document in `/roles_admin/{uid}`.
+     * @description Checks if the user is an existing owner (signed in, is owner and resource exists).
+     */
+    function isExistingOwner(userId) {
+        return isSignedIn() && isOwner(userId) && resource != null;
+    }
+
+    /**
+     * @description Defines whether the user is an admin based on the presence of a document in `/roles_admin/{userId}`.
      */
     function isAdmin() {
       return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
     }
 
-    /**
-     * @description Checks if the authenticated user is the owner of an existing document.
-     */
-    function isExistingOwner(userId) {
-      return isOwner(userId) && resource != null;
-    }
+    /***************** User Profile Rules *****************/
 
     /**
-     * @description Rules for user profiles.
+     * @description Allows users to read and write their own user profile data.
      * @path /users/{userId}
-     * @allow (create) User with ID 'user123' creates their profile.
-     * @allow (get) User with ID 'user123' reads their profile.
-     * @allow (update) User with ID 'user123' updates their profile.
-     * @deny (create) User with ID 'user456' attempts to create a profile for user 'user123'.
-     * @deny (get) User with ID 'user456' attempts to read the profile of user 'user123'.
-     * @deny (update) User with ID 'user456' attempts to update the profile of user 'user123'.
-     * @principle Enforces user-ownership for profile data.
+     * @allow (get,update,delete) User with ID 'user123' can read/write their profile.
+     * @allow (create) User with ID 'user123' can create their profile.
+     * @deny (get,update,delete,create) User with ID 'user456' cannot read/write user profile data for 'user123'.
+     * @principle Enforces document ownership for all operations.
      */
     match /users/{userId} {
       allow get: if isOwner(userId);
@@ -75,16 +74,15 @@ service cloud.firestore {
       allow delete: if isExistingOwner(userId);
     }
 
+    /***************** Order Rules *****************/
+
     /**
-     * @description Rules for orders placed by users.
+     * @description Allows users to read and write their own order data.
      * @path /users/{userId}/orders/{orderId}
-     * @allow (create) User with ID 'user123' creates an order.
-     * @allow (get) User with ID 'user123' reads their order.
-     * @allow (update) User with ID 'user123' updates their order.
-     * @deny (create) User with ID 'user456' attempts to create an order for user 'user123'.
-     * @deny (get) User with ID 'user456' attempts to read the order of user 'user123'.
-     * @deny (update) User with ID 'user456' attempts to update the order of user 'user123'.
-     * @principle Enforces user-ownership for order data.
+     * @allow (get,update,delete) User with ID 'user123' can read/write their order.
+     * @allow (create) User with ID 'user123' can create their order.
+     * @deny (get,update,delete,create) User with ID 'user456' cannot read/write order data for 'user123'.
+     * @principle Enforces document ownership for all operations.
      */
     match /users/{userId}/orders/{orderId} {
       allow get: if isOwner(userId);
@@ -94,16 +92,15 @@ service cloud.firestore {
       allow delete: if isExistingOwner(userId);
     }
 
+    /***************** Order Item Rules *****************/
+
     /**
-     * @description Rules for order items within an order.
+     * @description Allows users to read and write their own order item data.
      * @path /users/{userId}/orders/{orderId}/order_items/{orderItemId}
-     * @allow (create) User with ID 'user123' creates an order item in their order.
-     * @allow (get) User with ID 'user123' reads an order item in their order.
-     * @allow (update) User with ID 'user123' updates an order item in their order.
-     * @deny (create) User with ID 'user456' attempts to create an order item for user 'user123'.
-     * @deny (get) User with ID 'user456' attempts to read the order item of user 'user123'.
-     * @deny (update) User with ID 'user456' attempts to update the order item of user 'user123'.
-     * @principle Enforces user-ownership for order item data.
+     * @allow (get,update,delete) User with ID 'user123' can read/write their order item.
+     * @allow (create) User with ID 'user123' can create their order item.
+     * @deny (get,update,delete,create) User with ID 'user456' cannot read/write order item data for 'user123'.
+     * @principle Enforces document ownership for all operations.
      */
     match /users/{userId}/orders/{orderId}/order_items/{orderItemId} {
       allow get: if isOwner(userId);
@@ -113,15 +110,15 @@ service cloud.firestore {
       allow delete: if isExistingOwner(userId);
     }
 
+    /***************** Food Item Rules *****************/
+
     /**
-     * @description Rules for food items.
+     * @description Allows anyone to read food items, but restricts create/update/delete to admins.
      * @path /food_items/{foodItemId}
-     * @allow (get) Any user can read a food item.
-     * @allow (create) An admin creates a food item.
-     * @allow (update) An admin updates a food item.
-     * @deny (create) A non-admin attempts to create a food item.
-     * @deny (update) A non-admin attempts to update a food item.
-     * @principle Allows public read access for food items, restricts write access to admins.
+     * @allow (get,list) Any user can read food items.
+     * @allow (create,update,delete) Admin user can create/update/delete food items.
+     * @deny (create,update,delete) Non-admin user cannot create/update/delete food items.
+     * @principle Allows public read access with admin-only writes.
      */
     match /food_items/{foodItemId} {
       allow get, list: if true;
@@ -130,34 +127,36 @@ service cloud.firestore {
       allow delete: if isAdmin() && resource != null;
     }
 
+    /***************** Contact Message Rules *****************/
+
     /**
-     * @description Rules for contact messages.
+     * @description Allows any signed-in user to create contact messages.
      * @path /contact_messages/{contactMessageId}
-     * @allow (create) Any user can create a contact message.
-     * @deny (get) No one can get a contact message.
-     * @deny (update) No one can update a contact message.
-     * @principle Allows open access for creating contact messages.
+     * @allow (create) Any signed-in user can create a contact message.
+     * @deny (get,list,update,delete) No one can list, update, or delete contact messages.
+     * @principle Allows public write access for creating messages, but prevents listing/modification.
      */
     match /contact_messages/{contactMessageId} {
-      allow get, list: if false;
-      allow create: if true;
+      allow get: if false;
+      allow list: if false;
+      allow create: if isSignedIn();
       allow update: if false;
       allow delete: if false;
     }
 
-     /**
-      * @description Rules for admin roles.
-      * @path /roles_admin/{userId}
-      * @allow (create) Only possible via backend functions or similar
-      * @allow (get) Only possible via backend functions or similar
-      * @principle Determines admin status based on document existence.
-      */
-    match /roles_admin/{userId} {
-        allow get: if false;
+    /***************** Admin Roles Rules *****************/
+
+    /**
+     * @description Defines whether a user is an admin based on the presence of a document.
+     * @path /roles_admin/{userId}
+     * @principle Owner can manage their own document if it exists
+     */
+     match /roles_admin/{userId} {
+        allow get: if isOwner(userId);
         allow list: if false;
         allow create: if false;
         allow update: if false;
         allow delete: if false;
-    }
+     }
   }
 }
