@@ -1,8 +1,6 @@
 'use client';
 
-import { useActionState, useEffect } from 'react';
-import { useFormStatus } from 'react-dom';
-import { handleContactForm } from '@/app/actions';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -10,42 +8,60 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Mail, Send } from 'lucide-react';
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { useFirestore } from '@/firebase/provider';
 
-const initialState = {
-  message: '',
-  success: false,
-};
-
-function SubmitButton() {
-  const { pending } = useFormStatus();
+function SubmitButton({ isSubmitting }: { isSubmitting: boolean }) {
   return (
-    <Button type="submit" disabled={pending} className="w-full">
-      {pending ? 'Sending...' : 'Send Message'}
+    <Button type="submit" disabled={isSubmitting} className="w-full">
+      {isSubmitting ? 'Sending...' : 'Send Message'}
       <Send className="ml-2 h-4 w-4" />
     </Button>
   );
 }
 
 export default function ContactPage() {
-  const [state, formAction] = useActionState(handleContactForm, initialState);
+  const firestore = useFirestore();
   const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  useEffect(() => {
-    if (state.message) {
-      if (state.success) {
-        toast({
-          title: 'Message Sent!',
-          description: state.message,
-        });
-      } else {
-        toast({
-          title: 'Error',
-          description: state.message,
-          variant: 'destructive',
-        });
-      }
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+
+    const name = String(formData.get('name') || '').trim();
+    const email = String(formData.get('email') || '').trim();
+    const subject = String(formData.get('subject') || '').trim();
+    const message = String(formData.get('message') || '').trim();
+
+    if (!name || !email || !subject || !message) {
+      toast({ title: 'Error', description: 'All fields are required.', variant: 'destructive' });
+      return;
     }
-  }, [state, toast]);
+
+    try {
+      setIsSubmitting(true);
+      await addDoc(collection(firestore, 'contact_messages'), {
+        name,
+        email,
+        subject,
+        message,
+        sentDate: serverTimestamp(),
+      });
+
+      toast({
+        title: 'Message Sent!',
+        description: 'Your message has been sent successfully! We will get back to you soon.',
+      });
+      form.reset();
+    } catch (error) {
+      console.error(error);
+      toast({ title: 'Error', description: 'Failed to send message.', variant: 'destructive' });
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
 
   return (
     <div className="container mx-auto max-w-3xl py-12 px-4">
@@ -60,7 +76,7 @@ export default function ContactPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form action={formAction} className="space-y-6">
+          <form onSubmit={onSubmit} className="space-y-6">
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="name">Name</Label>
@@ -91,7 +107,7 @@ export default function ContactPage() {
                 rows={6}
               />
             </div>
-            <SubmitButton />
+            <SubmitButton isSubmitting={isSubmitting} />
           </form>
         </CardContent>
       </Card>
