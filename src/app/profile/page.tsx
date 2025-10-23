@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { User, Mail, Phone, Home, Receipt, Edit } from 'lucide-react';
+import { User, Mail, Phone, Home, Receipt, Edit, Loader } from 'lucide-react';
 import { useAuth, useCollection, useDoc, useMemoFirebase, useFirestore, setDocumentNonBlocking } from '@/firebase';
 import { collection, query, orderBy, doc } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
@@ -92,12 +92,24 @@ export default function ProfilePage() {
     return nameStr ? nameStr.split(' ').map((n) => n[0]).join('').toUpperCase() : '';
   };
 
-  if (isUserLoading || isProfileLoading) {
-    return <div className="container mx-auto py-12 px-4 text-center">Loading profile...</div>;
+  if (isUserLoading || (user && isProfileLoading)) {
+    return (
+      <div className="container mx-auto flex h-full flex-col items-center justify-center py-24 px-4 text-center">
+        <Loader className="h-12 w-12 animate-spin text-primary" />
+        <p className="mt-4 text-muted-foreground">Loading profile...</p>
+      </div>
+    );
   }
   
   if (!user) {
-    return <div className="container mx-auto py-12 px-4 text-center">Please log in to view your profile.</div>;
+    return (
+      <div className="container mx-auto py-12 px-4 text-center">
+        <p className="font-headline text-2xl">Please log in to view your profile.</p>
+        <Button asChild className="mt-4">
+          <a href="/login">Login</a>
+        </Button>
+      </div>
+    );
   }
 
   return (
