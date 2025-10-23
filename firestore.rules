@@ -1,171 +1,146 @@
 /**
- * @file Firebase Security Rules for FoodHub Application
+ * @fileoverview Firestore Security Rules for the FoodHub application.
  *
- * @core_philosophy This ruleset enforces a strict user-ownership model for user profiles and orders,
- * while allowing public read access to food items. Administrative privileges are managed through a dedicated
- * collection.
+ * Core Philosophy:
+ * This ruleset enforces a strict user-ownership model for user profiles, orders, and order items.
+ * Food items are publicly readable, but creation, updates, and deletions are restricted to administrators.
+ * Contact messages can be created by anyone.
  *
- * @data_structure
- * - /users/{userId}: Stores user profiles, accessible only by the user.
- * - /users/{userId}/orders/{orderId}: Stores orders placed by a specific user, accessible only by that user.
- * - /food_items/{foodItemId}: Stores publicly readable food items, with restricted create/update/delete access.
- * - /contact_messages/{contactMessageId}: Stores contact messages, with open create permissions.
+ * Data Structure:
+ * - /users/{userId}: Stores user profiles, accessible only by the user themselves.
+ * - /users/{userId}/orders/{orderId}: Stores orders placed by a specific user, accessible only by the user.
+ * - /users/{userId}/orders/{orderId}/order_items/{orderItemId}: Stores order items associated with a specific order, accessible only by the user.
+ * - /food_items/{foodItemId}: Stores the available food items. Publicly readable, but create/update/delete restricted to admins.
+ * - /contact_messages/{contactMessageId}: Stores contact messages sent by users.
  * - /roles_admin/{userId}: Used for DBAC. If a document exists at this path, the user is an admin.
  *
- * @key_security_decisions
- * - Users can only access their own data (profile and orders).
- * - Food items are publicly readable but can only be modified by admins.
- * - Listing of user orders is restricted to the owner.
- * - The data model does not support listing all users.
- * - Contact messages are openly created.
+ * Key Security Decisions:
+ * - Users can only access their own data (profiles, orders, order items).
+ * - Listing users is disallowed.
+ * - Food items are publicly readable.
+ * - Only admins can create, update, or delete food items.
+ * - Anyone can create contact messages.
+ * - Admin privileges are managed via the `/roles_admin/{uid}` collection.
  *
- * @denormalization_for_authorization
- * - Orders are stored as subcollections of users, so ownership can be verified through the path and no `get()` calls are needed.
+ * Denormalization for Authorization:
+ * - Orders are stored as subcollections under `/users/{userId}/orders/{orderId}` to associate orders with users directly. This avoids the need for `get()` calls to determine ownership.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Controls access to user profiles.
+     * @description Controls access to user profile documents.
      * @path /users/{userId}
-     * @allow (create) - Authenticated user creates their own profile with matching userId.
-     * @allow (get, update, delete) - Authenticated user accesses their own profile with matching userId.
-     * @deny (create, get, update, delete) - Any other user attempts to access this profile.
-     * @principle Enforces document ownership.
+     * @allow (create, update, get, list) if the user's UID matches the document ID.
+     * @deny (create, update) if the user's UID does not match the document ID.
+     * @principle Enforces document ownership for writes.
      */
     match /users/{userId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
       function isSignedIn() {
         return request.auth != null;
       }
-
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.id == userId;
       allow get: if isOwner(userId);
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(userId);
-      allow list: if false;
+      allow list: if false; // Do not allow listing of all user documents.
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
     }
 
     /**
-     * @description Controls access to orders placed by a user.
+     * @description Controls access to order documents within a user's profile.
      * @path /users/{userId}/orders/{orderId}
-     * @allow (create, get, update, delete) - Authenticated user accesses their own orders with matching userId.
-     * @deny (create, get, update, delete) - Any other user attempts to access these orders.
-     * @principle Enforces document ownership for nested data.
+     * @allow (create, update, get, list) if the user's UID matches the userId path segment.
+     * @deny (create, update) if the user's UID does not match the userId path segment.
+     * @principle Enforces document ownership for writes.
      */
     match /users/{userId}/orders/{orderId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
       function isSignedIn() {
         return request.auth != null;
       }
 
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-       function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.userId == userId;
       allow get: if isOwner(userId);
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-      allow delete: if isExistingOwner(userId);
-      allow list: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
     }
 
     /**
-     * @description Controls access to order items associated with a specific order.
+     * @description Controls access to order item documents within an order.
      * @path /users/{userId}/orders/{orderId}/order_items/{orderItemId}
-     * @allow (create, get, update, delete) - Authenticated user accesses their own order items with matching userId.
-     * @deny (create, get, update, delete) - Any other user attempts to access these order items.
-     * @principle Enforces document ownership for deeply nested data.
+     * @allow (create, update, get, list) if the user's UID matches the userId path segment.
+     * @deny (create, update) if the user's UID does not match the userId path segment.
+     * @principle Enforces document ownership for writes.
      */
     match /users/{userId}/orders/{orderId}/order_items/{orderItemId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
       function isSignedIn() {
         return request.auth != null;
       }
 
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-       function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      allow create: if isSignedIn() && isOwner(userId);
       allow get: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
-      allow list: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
     }
 
     /**
-     * @description Controls access to food items.
+     * @description Controls access to food item documents.
      * @path /food_items/{foodItemId}
-     * @allow (get, list) - Any user can read the food items.
-     * @deny (create, update, delete) - Only admins can modify food items.
-     * @principle Public read, admin-only write.
+     * @allow (get, list) to everyone.
+     * @allow (create, update, delete) only to admins.
+     * @deny (create, update, delete) to non-admins.
+     * @principle Enforces admin-only access for modifying food items.
      */
     match /food_items/{foodItemId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
       function isAdmin() {
-        return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+        return request.auth.uid != null && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
       }
-
-      allow get, list: if true;
-      allow create: if isSignedIn() && isAdmin();
-      allow update: if isSignedIn() && isAdmin() && resource != null;
-      allow delete: if isSignedIn() && isAdmin() && resource != null;
+      allow get: if true;
+      allow list: if true;
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
     }
 
     /**
-     * @description Controls access to contact messages.
+     * @description Controls access to contact message documents.
      * @path /contact_messages/{contactMessageId}
-     * @allow (create) - Any user can create a contact message.
-     * @deny (get, list, update, delete) - No one can read or modify contact messages (consider adding admin access).
-     * @principle Open create, no read access.
+     * @allow create to everyone.
+     * @deny get, list, update, delete to everyone.
      */
     match /contact_messages/{contactMessageId} {
+      allow read: if false;
       allow create: if true;
-      allow get: if false;
-      allow list: if false;
       allow update: if false;
       allow delete: if false;
     }
 
     /**
-     * @description Used for DBAC. If a document exists at this path, the user is an admin.
+     * @description Controls access to admin role documents.
      * @path /roles_admin/{userId}
-     * @allow (create) - Only a signed in user can create their own admin doc
-     * @allow (get) - only if the user is the owner
-     * @deny (list, update, delete) - Nobody can list, update, or delete these documents.
-     * @principle DBAC - Role assignment
+     * @allow get, list: if false;
+     * @allow create, update, delete: if false;
      */
-     match /roles_admin/{userId} {
-        function isSignedIn() {
-            return request.auth != null;
-        }
-
-        function isOwner(userId) {
-            return request.auth.uid == userId;
-        }
-        allow create: if isSignedIn() && isOwner(userId);
-        allow get: if isOwner(userId);
-        allow list: if false;
-        allow update: if false;
-        allow delete: if false;
-     }
+    match /roles_admin/{userId} {
+      allow get: if false;
+      allow list: if false;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
   }
 }

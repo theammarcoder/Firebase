@@ -56,7 +56,7 @@ export default function ProfilePage() {
   }, [userProfile, user]);
 
   const handleSaveProfile = async () => {
-    if (!user || !userDocRef || !auth) return;
+    if (!user || !userDocRef || !auth?.currentUser) return;
     setIsSaving(true);
     try {
       // Update Firestore
@@ -67,7 +67,7 @@ export default function ProfilePage() {
       }, { merge: true });
 
       // Update Firebase Auth profile
-      if (auth.currentUser) {
+      if (auth.currentUser.displayName !== name) {
         await updateProfile(auth.currentUser, { displayName: name });
       }
 
@@ -205,7 +205,7 @@ export default function ProfilePage() {
                           <p className="font-semibold text-sm">Order #{order.id.substring(0, 7)}</p>
                           <p className="text-sm text-muted-foreground">{new Date(order.orderDate).toLocaleDateString()}</p>
                           <p className="text-sm text-muted-foreground mt-1">
-                            {order.orderItems.map((i: any) => `${i.quantity}x ${i.foodItemId}`).join(', ')}
+                            {order.orderItems.map((i: any) => `${i.quantity}x ${i.name}`).join(', ')}
                           </p>
                         </div>
                         <div className='text-right'>

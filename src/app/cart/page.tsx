@@ -7,15 +7,17 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Minus, Plus, ShoppingCart, Trash2 } from 'lucide-react';
-import { placeOrder } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
-import { useAuth } from '@/firebase';
+import { useAuth, useFirestore } from '@/firebase';
 import { useRouter } from 'next/navigation';
+import { addDoc, collection } from 'firebase/firestore';
+import { revalidatePath } from 'next/cache';
 
 export default function CartPage() {
   const { cartItems, removeFromCart, updateQuantity, clearCart } = useCart();
   const { toast } = useToast();
   const { user, isUserLoading } = useAuth();
+  const firestore = useFirestore();
   const router = useRouter();
 
   const subtotal = cartItems.reduce(
@@ -26,22 +28,44 @@ export default function CartPage() {
   const total = subtotal + deliveryFee;
 
   const handlePlaceOrder = async () => {
-    if (isUserLoading) return; // Don't do anything while auth state is loading
+    if (isUserLoading || !firestore) return; // Don't do anything while auth state is loading or firestore is not ready
     if (!user) {
       router.push('/login');
       return;
     }
-    const result = await placeOrder(cartItems, user.uid);
-    if (result?.success) {
+
+    if (cartItems.length === 0) {
+      toast({
+        title: "Cannot place order",
+        description: "Your cart is empty.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      const ordersCollection = collection(firestore, `users/${user.uid}/orders`);
+      await addDoc(ordersCollection, {
+        userId: user.uid,
+        orderDate: new Date().toISOString(),
+        totalAmount: total,
+        orderItems: cartItems.map(item => ({ foodItemId: item.id, quantity: item.quantity, price: item.price, name: item.name })),
+        deliveryAddress: '123 Foodie Lane, Flavor Town, USA', // Placeholder
+        status: 'Processing',
+      });
+      
       toast({
         title: "Order Placed!",
         description: "Your order has been successfully placed.",
       });
       clearCart();
-    } else if (result?.message) {
+      router.push('/profile');
+
+    } catch (error) {
+      console.error("Error placing order: ", error);
       toast({
         title: "Order Failed",
-        description: result.message,
+        description: "Could not place your order. Please try again.",
         variant: "destructive",
       });
     }

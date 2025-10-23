@@ -1,10 +1,7 @@
 'use server';
 
-import { redirect } from 'next/navigation';
-import type { CartItem } from './lib/types';
-import { addDoc, collection, doc } from 'firebase/firestore';
+import { addDoc, collection } from 'firebase/firestore';
 import { initializeFirebaseServer } from '@/firebase/server';
-import { revalidatePath } from 'next/cache';
 
 // This is a server-side only file.
 const { firestore } = initializeFirebaseServer();
@@ -34,34 +31,4 @@ export async function handleContactForm(prevState: any, formData: FormData) {
   }
   
   return { message: 'Your message has been sent successfully! We will get back to you soon.', success: true };
-}
-
-export async function placeOrder(cartItems: CartItem[], userId: string) {
-  if (!userId) {
-    // This should ideally not be hit if checks are done on the client, but as a safeguard:
-    return redirect('/login');
-  }
-
-  if (cartItems.length === 0) {
-    return { success: false, message: 'Your cart is empty.' };
-  }
-  
-  const totalAmount = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0) + 5; // +5 for delivery
-
-  try {
-    const ordersCollection = collection(firestore, `users/${userId}/orders`);
-    await addDoc(ordersCollection, {
-      userId: userId,
-      orderDate: new Date().toISOString(),
-      totalAmount,
-      orderItems: cartItems.map(item => ({ foodItemId: item.id, quantity: item.quantity, price: item.price })),
-      deliveryAddress: '123 Foodie Lane, Flavor Town, USA' // Placeholder
-    });
-  } catch (e) {
-    console.error(e);
-    return { success: false, message: 'Failed to place order.' };
-  }
-  
-  revalidatePath('/profile');
-  return { success: true, message: 'Order placed successfully!' };
 }
