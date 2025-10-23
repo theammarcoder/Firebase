@@ -32,6 +32,11 @@ export default function LoginPage() {
     e.preventDefault();
     setIsLoading(true);
     setError(null);
+    if (!auth) {
+        setError("Auth service not available");
+        setIsLoading(false);
+        return;
+    }
     try {
       await signInWithEmailAndPassword(auth, email, password);
       router.push('/profile');

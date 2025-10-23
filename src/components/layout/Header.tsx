@@ -20,7 +20,7 @@ import {
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import { usePathname, useRouter } from 'next/navigation';
-import { useAuth as useFirebaseAuth } from '@/firebase';
+import { useAuth } from '@/firebase';
 import { signOut } from 'firebase/auth';
 
 const navLinks = [
@@ -34,7 +34,7 @@ export function Header() {
   const { cartItems } = useCart();
   const isMobile = useIsMobile();
   const pathname = usePathname();
-  const { user, isUserLoading, auth } = useFirebaseAuth();
+  const { user, isUserLoading, auth } = useAuth();
   const router = useRouter();
 
 

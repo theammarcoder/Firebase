@@ -56,7 +56,7 @@ export default function ProfilePage() {
   }, [userProfile, user]);
 
   const handleSaveProfile = async () => {
-    if (!user || !userDocRef) return;
+    if (!user || !userDocRef || !auth) return;
     setIsSaving(true);
     try {
       // Update Firestore

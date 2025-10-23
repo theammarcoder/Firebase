@@ -145,7 +145,7 @@ export default function CartPage() {
             </CardContent>
             <CardFooter>
               <Button className="w-full" size="lg" onClick={handlePlaceOrder} disabled={isUserLoading}>
-                {isUserLoading ? 'Loading...' : 'Place Order'}
+                {isUserLoading ? 'Authenticating...' : 'Place Order'}
               </Button>
             </CardFooter>
           </Card>
