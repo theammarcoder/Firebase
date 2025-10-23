@@ -14,11 +14,11 @@ import { Label } from '@/components/ui/label';
 import { X } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import { useAuth } from '@/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 
-export default function LoginPage() {
+function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialError = searchParams.get('error');
@@ -33,9 +33,9 @@ export default function LoginPage() {
     setIsLoading(true);
     setError(null);
     if (!auth) {
-        setError("Auth service not available");
-        setIsLoading(false);
-        return;
+      setError('Auth service not available');
+      setIsLoading(false);
+      return;
     }
     try {
       await signInWithEmailAndPassword(auth, email, password);
@@ -48,7 +48,7 @@ export default function LoginPage() {
 
   return (
     <Card className="mx-auto max-w-sm relative">
-       <Link href="/" className="absolute top-4 right-4 text-muted-foreground hover:text-foreground">
+      <Link href="/" className="absolute top-4 right-4 text-muted-foreground hover:text-foreground">
         <X className="h-6 w-6" />
         <span className="sr-only">Close</span>
       </Link>
@@ -60,10 +60,10 @@ export default function LoginPage() {
       </CardHeader>
       <CardContent>
         {error && (
-            <Alert variant="destructive" className="mb-4">
-                <AlertTitle>Login Failed</AlertTitle>
-                <AlertDescription>{error}</AlertDescription>
-            </Alert>
+          <Alert variant="destructive" className="mb-4">
+            <AlertTitle>Login Failed</AlertTitle>
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         )}
         <form onSubmit={handleLogin} className="grid gap-4">
           <div className="grid gap-2">
@@ -85,11 +85,11 @@ export default function LoginPage() {
                 Forgot your password?
               </Link>
             </div>
-            <Input 
-              id="password" 
-              name="password" 
-              type="password" 
-              required 
+            <Input
+              id="password"
+              name="password"
+              type="password"
+              required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
@@ -106,5 +106,13 @@ export default function LoginPage() {
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <LoginContent />
+    </Suspense>
   );
 }
