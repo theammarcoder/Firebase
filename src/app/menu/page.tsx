@@ -1,23 +1,22 @@
 'use client';
 
 import React, { useState, useEffect, Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { FoodCard } from '@/components/food/FoodCard';
 import { foodItems, categories } from '@/lib/data';
 import type { FoodItem } from '@/lib/types';
 import { CategoryTabs } from '@/components/food/CategoryTabs';
 
 function MenuContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const initialCategory = searchParams.get('category') || 'all';
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
 
   useEffect(() => {
     const categoryFromURL = searchParams.get('category') || 'all';
-    if (categoryFromURL !== selectedCategory) {
-      setSelectedCategory(categoryFromURL);
-    }
-  }, [searchParams, selectedCategory]);
+    setSelectedCategory(categoryFromURL);
+  }, [searchParams]);
 
   const filteredFoodItems =
     selectedCategory === 'all'
@@ -26,8 +25,9 @@ function MenuContent() {
 
   const handleSetSelectedCategory = (category: string) => {
     setSelectedCategory(category);
-    // You might want to update the URL here as well, but it's not required by the prompt
-    // window.history.pushState(null, '', `?category=${category}`);
+    const params = new URLSearchParams(window.location.search);
+    params.set('category', category);
+    router.push(`?${params.toString()}`);
   };
 
   return (
